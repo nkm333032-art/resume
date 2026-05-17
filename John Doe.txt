@@ -1,0 +1,16 @@
+John Doe
+
+Frontend Developer
+
+Skills
+JavaScript
+React
+HTML
+CSS
+Node.js
+MongoDB
+
+Experience
+Built multiple responsive web applications using React and Node.js.
+
+Strong communication and problem solving skills.

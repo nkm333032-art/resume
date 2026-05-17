@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SMART CAMPUS SYSTEM</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#f4f6f9;
+    margin:0;
+}
+header{
+    background:#2c3e50;
+    color:white;
+    padding:15px;
+    text-align:center;
+}
+.container{
+    width:80%;
+    margin:auto;
+}
+.card{
+    background:white;
+    padding:20px;
+    margin-top:20px;
+    border-radius:10px;
+}
+input,select{
+    width:95%;
+    padding:10px;
+    margin:8px 0;
+}
+button{
+    width:100%;
+    padding:10px;
+    background:#2c3e50;
+    color:white;
+    border:none;
+    margin-top:10px;
+}
+button:hover{
+    background:#34495e;
+}
+.hidden{
+    display:none;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:10px;
+    text-align:center;
+}
+th{
+    background:#2c3e50;
+    color:white;
+}
+.logout{
+    background:red;
+}
+.back{
+    background:gray;
+}
+</style>
+
+</head>
+<body>
+
+<header>
+<h1>🎓 SMART CAMPUS SYSTEM</h1>
+<h2 id="roleTitle"></h2>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div class="card" id="loginPage">
+    <h2>LOGIN</h2>
+    <select id="role">
+        <option value="student">STUDENT</option>
+        <option value="lecturer">LECTURER</option>
+    </select>
+    <button onclick="login()">LOGIN</button>
+</div>
+
+<!-- LECTURER PAGE -->
+<div class="hidden" id="lecturerPage">
+
+    <div class="card">
+        <h2>ALLOCATE CLASS</h2>
+        <input id="room" placeholder="ROOM">
+        <input id="lecturer" placeholder="LECTURER NAME">
+        <input id="subject" placeholder="SUBJECT">
+        <input id="date" type="date">
+        <input id="time" placeholder="TIME (10AM)">
+        <input id="students" type="number" placeholder="No. of Students (max 50)">
+        <button onclick="addClass()">ALLOCATE</button>
+    </div>
+
+    <div class="card">
+        <h2>CLASS SCHEDULE</h2>
+        <table id="lTable"></table>
+    </div>
+
+    <div class="card">
+        <h2>SMART ALLOCATION</h2>
+        <p id="lSummary"></p>
+    </div>
+
+    <div class="card">
+        <button class="back" onclick="goBack()">⬅ Back to Login</button>
+    </div>
+
+</div>
+
+<!-- STUDENT PAGE -->
+<div class="hidden" id="studentPage">
+
+    <div class="card">
+        <h2>CLASS SCHEDULE</h2>
+        <table id="sTable"></table>
+    </div>
+
+    <div class="card">
+        <h2>SMART ALLOCATION</h2>
+        <p id="sSummary"></p>
+    </div>
+
+    <div class="card">
+        <button class="back" onclick="goBack()">⬅ Back to Login</button>
+    </div>
+
+</div>
+
+<!-- LOGOUT -->
+<div class="card hidden" id="logoutBox">
+    <button class="logout" onclick="logout()">LOGOUT</button>
+</div>
+
+</div>
+
+<script>
+
+let classes=[];
+
+// Date setup
+let today=new Date();
+let tomorrow=new Date();
+tomorrow.setDate(today.getDate()+1);
+
+let todayDate=today.toISOString().split("T")[0];
+let tomorrowDate=tomorrow.toISOString().split("T")[0];
+
+// LOGIN
+function login(){
+    let role=document.getElementById("role").value;
+
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("logoutBox").classList.remove("hidden");
+
+    if(role==="lecturer"){
+        document.getElementById("lecturerPage").classList.remove("hidden");
+        document.getElementById("roleTitle").innerText="👨‍🏫 Lecturer Panel";
+
+        document.getElementById("date").min=todayDate;
+        document.getElementById("date").max=tomorrowDate;
+
+        loadTables();
+        smartSummary();
+    }
+    else{
+        document.getElementById("studentPage").classList.remove("hidden");
+        document.getElementById("roleTitle").innerText="🎓 Student Panel";
+
+        loadTables();
+        smartSummary();
+    }
+}
+
+// BACK BUTTON
+function goBack(){
+
+    document.getElementById("lecturerPage").classList.add("hidden");
+    document.getElementById("studentPage").classList.add("hidden");
+    document.getElementById("logoutBox").classList.add("hidden");
+
+    document.getElementById("loginPage").classList.remove("hidden");
+    document.getElementById("roleTitle").innerText="";
+}
+
+// LOGOUT
+function logout(){
+    location.reload();
+}
+
+// ADD CLASS
+function addClass(){
+
+    let room=document.getElementById("room").value;
+    let lecturer=document.getElementById("lecturer").value;
+    let subject=document.getElementById("subject").value;
+    let date=document.getElementById("date").value;
+    let time=document.getElementById("time").value;
+    let students=parseInt(document.getElementById("students").value);
+
+    if(date!==todayDate && date!==tomorrowDate){
+        alert("SELECT ONLY TODAY OR TOMORROW");
+        return;
+    }
+
+    if(students > 50){
+        alert("MAX 50 STUDENTS ALLOWED");
+        return;
+    }
+
+    let clash = classes.find(c =>
+        c.room===room && c.date===date && c.time===time
+    );
+
+    if(clash){
+        alert("❌ CLASH DETECTED!");
+        return;
+    }
+
+    classes.push({room,lecturer,subject,date,time,students});
+
+    loadTables();
+    smartSummary();
+
+    alert("✅ CLASS ALLOCATED");
+}
+
+// LOAD TABLES
+function loadTables(){
+
+    let header=`
+    <tr>
+        <th>ROOM</th>
+        <th>LECTURER</th>
+        <th>SUBJECT</th>
+        <th>DATE</th>
+        <th>TIME</th>
+        <th>STUDENTS</th>
+    </tr>`;
+
+    let rows="";
+
+    classes.forEach(c=>{
+        rows+=`<tr>
+        <td>${c.room}</td>
+        <td>${c.lecturer}</td>
+        <td>${c.subject}</td>
+        <td>${c.date}</td>
+        <td>${c.time}</td>
+        <td>${c.students}</td>
+        </tr>`;
+    });
+
+    document.getElementById("lTable").innerHTML=header+rows;
+    document.getElementById("sTable").innerHTML=header+rows;
+}
+
+// SMART SUMMARY
+function smartSummary(){
+
+    let todayClasses = classes.filter(c => c.date===todayDate);
+
+    let totalClasses = todayClasses.length;
+
+    let totalStudents = todayClasses.reduce((sum,c)=>sum + c.students,0);
+
+    let text = `📊 Today Classes: ${totalClasses} <br>
+                👨‍🎓 Total Students Today: ${totalStudents}`;
+
+    document.getElementById("lSummary").innerHTML=text;
+    document.getElementById("sSummary").innerHTML=text;
+}
+
+</script>
+
+</body>
+</html>

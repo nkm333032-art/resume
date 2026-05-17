@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        heading: ['"Instrument Serif"', 'serif'],
+        body: ['Barlow', 'sans-serif'],
+      },
+      borderRadius: { DEFAULT: "9999px" }
+    }
+  }
+}
+</script>
+
+<!-- React -->
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+<!-- Babel -->
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<!-- ✅ FIXED Framer Motion -->
+<script src="https://unpkg.com/framer-motion@11/dist/framer-motion.umd.js"></script>
+<script>
+window.Motion = window["framer-motion"];
+</script>
+
+<style>
+body { background:#000; }
+
+/* Liquid Glass */
+.liquid-glass {
+background: rgba(255,255,255,0.01);
+backdrop-filter: blur(4px);
+-webkit-backdrop-filter: blur(4px);
+box-shadow: inset 0 1px 1px rgba(255,255,255,0.1);
+position: relative;
+overflow: hidden;
+}
+.liquid-glass::before {
+content:"";
+position:absolute; inset:0;
+border-radius:inherit;
+padding:1.4px;
+background: linear-gradient(180deg,
+rgba(255,255,255,0.45),
+rgba(255,255,255,0.15),
+rgba(255,255,255,0),
+rgba(255,255,255,0),
+rgba(255,255,255,0.15),
+rgba(255,255,255,0.45));
+-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+-webkit-mask-composite: xor;
+mask-composite: exclude;
+}
+.liquid-glass-strong {
+backdrop-filter: blur(50px);
+box-shadow: 4px 4px 4px rgba(0,0,0,0.05), inset 0 1px 1px rgba(255,255,255,0.15);
+}
+</style>
+</head>
+
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+
+const { motion } = window.Motion;
+
+/* ---------------- FADING VIDEO ---------------- */
+function FadingVideo({ src, className, style }) {
+  const ref = React.useRef();
+  const raf = React.useRef();
+  const fadingOut = React.useRef(false);
+
+  const fadeTo = (target, duration=500) => {
+    cancelAnimationFrame(raf.current);
+    const el = ref.current;
+    const start = parseFloat(el.style.opacity || 0);
+    const startTime = performance.now();
+
+    const step = (t) => {
+      const p = Math.min((t - startTime)/duration,1);
+      el.style.opacity = start + (target-start)*p;
+      if (p < 1) raf.current = requestAnimationFrame(step);
+    };
+    raf.current = requestAnimationFrame(step);
+  };
+
+  React.useEffect(()=>{
+    const v = ref.current;
+
+    const onLoad = () => {
+      v.style.opacity = 0;
+      v.play();
+      fadeTo(1);
+    };
+
+    const onTime = () => {
+      if (!fadingOut.current && v.duration - v.currentTime <= 0.55 && v.currentTime > 0){
+        fadingOut.current = true;
+        fadeTo(0);
+      }
+    };
+
+    const onEnd = () => {
+      v.style.opacity = 0;
+      setTimeout(()=>{
+        v.currentTime = 0;
+        v.play();
+        fadingOut.current = false;
+        fadeTo(1);
+      },100);
+    };
+
+    v.addEventListener("loadeddata", onLoad);
+    v.addEventListener("timeupdate", onTime);
+    v.addEventListener("ended", onEnd);
+
+    return ()=> cancelAnimationFrame(raf.current);
+  },[]);
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      muted
+      playsInline
+      preload="auto"
+      className={className}
+      style={style}
+    />
+  );
+}
+
+/* ---------------- BLUR TEXT ---------------- */
+function BlurText({ text, className }) {
+  const [visible, setVisible] = React.useState(false);
+  const ref = React.useRef();
+
+  React.useEffect(()=>{
+    const obs = new IntersectionObserver(([e])=>{
+      if (e.isIntersecting) setVisible(true);
+    }, { threshold:0.1 });
+    obs.observe(ref.current);
+  },[]);
+
+  return (
+    <p ref={ref} className={className + " flex flex-wrap justify-center"}>
+      {text.split(" ").map((word,i)=>(
+        <motion.span
+          key={i}
+          initial={{ filter:'blur(10px)', opacity:0, y:50 }}
+          animate={visible ? {
+            filter:['blur(10px)','blur(5px)','blur(0px)'],
+            opacity:[0,0.5,1],
+            y:[50,-5,0]
+          }:{}}
+          transition={{ duration:0.7, delay:i*0.1 }}
+          style={{ marginRight:"0.28em", display:'inline-block' }}
+        >
+          {word}
+        </motion.span>
+      ))}
+    </p>
+  );
+}
+
+/* ---------------- HERO ---------------- */
+function Hero() {
+  return (
+    <section className="h-screen relative overflow-hidden">
+
+      <FadingVideo
+        src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260418_080021_d598092b-c4c2-4e53-8e46-94cf9064cd50.mp4"
+        className="absolute left-1/2 top-0 -translate-x-1/2 object-cover z-0"
+        style={{ width:"120%", height:"120%" }}
+      />
+
+      <div className="relative z-10 flex flex-col h-full text-white">
+
+        {/* NAV */}
+        <div className="fixed top-4 w-full px-8 flex justify-between z-50">
+          <div className="w-12 h-12 liquid-glass flex items-center justify-center font-heading italic">a</div>
+          <div className="hidden md:flex liquid-glass px-2 py-1 gap-2 items-center">
+            {["Home","Voyages","Worlds","Innovation","Plan Launch"].map(t=>(
+              <span key={t} className="px-3 py-2 text-sm">{t}</span>
+            ))}
+            <button className="bg-white text-black px-4 py-2 rounded-full">Claim a Spot</button>
+          </div>
+          <div className="w-12"/>
+        </div>
+
+        {/* CENTER */}
+        <div className="flex-1 flex flex-col items-center justify-center text-center px-4 pt-24">
+
+          <BlurText
+            text="Venture Past Our Sky Across the Universe"
+            className="text-6xl md:text-7xl font-heading italic tracking-[-4px] max-w-3xl"
+          />
+
+          <p className="mt-4 max-w-2xl text-white/80 font-body">
+            Discover the universe in ways once unimaginable.
+          </p>
+
+          <div className="mt-6 flex gap-6">
+            <button className="liquid-glass-strong px-5 py-2.5">
+              Start Your Voyage
+            </button>
+            <button>▶ View Liftoff</button>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- CAPABILITIES ---------------- */
+function Capabilities(){
+  const cards = [
+    {title:"AI Scenery", text:"Create natural environments instantly."},
+    {title:"Batch Production", text:"Generate full product sets fast."},
+    {title:"Smart Lighting", text:"Realistic lighting and shadows."}
+  ];
+
+  return (
+    <section className="min-h-screen relative">
+
+      <FadingVideo
+        src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260418_094631_d30ab262-45ee-4b7d-99f3-5d5848c8ef13.mp4"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+
+      <div className="relative z-10 text-white px-10 pt-24">
+
+        <h2 className="font-heading italic text-6xl leading-[0.9]">
+          Production<br/>evolved
+        </h2>
+
+        <div className="grid md:grid-cols-3 gap-6 mt-16">
+          {cards.map((c,i)=>(
+            <div key={i} className="liquid-glass p-6 min-h-[320px] flex flex-col">
+              <div className="flex-1"/>
+              <h3 className="font-heading italic text-3xl">{c.title}</h3>
+              <p className="mt-2 text-sm text-white/80">{c.text}</p>
+            </div>
+          ))}
+        </div>
+
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- APP ---------------- */
+function App(){
+  return (
+    <>
+      <Hero/>
+      <Capabilities/>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+
+</script>
+</body>
+</html>

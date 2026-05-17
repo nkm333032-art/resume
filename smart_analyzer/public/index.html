@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <title>Smart Resume Analyzer AI</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Floating Glow -->
+    <div class="bg-animation"></div>
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="hero-section">
+
+            <h1>
+                🚀 Smart Resume Analyzer
+            </h1>
+
+            <p class="subtitle">
+                AI-powered Resume Screening & Skill Gap Detection System
+            </p>
+
+        </div>
+
+        <!-- Resume Input -->
+        <div class="input-section">
+
+            <label>
+                📄 Resume
+            </label>
+
+            <textarea
+                id="resume"
+                placeholder="Paste your Resume here..."
+            ></textarea>
+
+        </div>
+
+        <!-- Job Description -->
+        <div class="input-section">
+
+            <label>
+                💼 Job Description
+            </label>
+
+            <textarea
+                id="job"
+                placeholder="Paste Job Description here..."
+            ></textarea>
+
+        </div>
+
+        <!-- Features -->
+        <div class="features">
+
+            <div class="feature-card">
+                🎯 Match Score
+            </div>
+
+            <div class="feature-card">
+                🧠 Skill Detection
+            </div>
+
+            <div class="feature-card">
+                📈 AI Suggestions
+            </div>
+
+        </div>
+
+        <!-- Analyze Button -->
+        <button onclick="analyze()">
+            ✨ Analyze Resume
+        </button>
+
+        <!-- Result -->
+        <div id="result"></div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
